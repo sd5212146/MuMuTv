@@ -46,7 +46,7 @@ LIBS        :=  -lavformat -lavcodec -lswscale -lswresample -lavutil \
 
 APP_TITLE   :=  MuMu TV
 APP_AUTHOR  :=  MuMu
-APP_VERSION :=  0.2.11
+APP_VERSION :=  0.2.11a
 
 #---------------------------------------------------------------------------------
 # 以下内容一般无需修改

@@ -1,8 +1,44 @@
-# MuMu TV
+# MuMu TV — NS 首个完善点播源的 TVBox
 
-Nintendo Switch 家庭brew 电视客户端（点播 + 直播 + 本地视频），以 libnx 纯 C 从零编写。
+<p align="center">
+  <img src="docs/top.jpg" alt="MuMu TV on Nintendo Switch" width="820">
+</p>
 
-- **当前版本**：v0.2.11（首个可用突破版本）—— 完整改动见 [CHANGELOG.md](CHANGELOG.md)
+<p align="center">
+  <b>Nintendo Switch（NS）上首个完善点播源的 TVBox</b> —— 点播 / 直播 / 本地视频，libnx 纯 C 从零编写<br>
+  <i>The first full-featured TVBox with complete VOD sources for Nintendo Switch — pure C (libnx)</i>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-v0.2.11a-f4819f?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/platform-Nintendo%20Switch-3ddc84?style=flat-square" alt="platform">
+  <img src="https://img.shields.io/badge/language-C-3776ab?style=flat-square" alt="language">
+  <img src="https://img.shields.io/badge/framework-libnx%20%2B%20ffmpeg-1e4e79?style=flat-square" alt="framework">
+</p>
+
+---
+
+## 这是什么
+
+MuMu TV 是一个运行在 **Nintendo Switch（NS）** 上的 TVBox 客户端：内置 9 个实测可用的公开点播源（苹果 CMS / maccms 协议），打开就能看；支持自定义源、手机网页管理片源、多线路选集、NVDEC 硬件解码播放、直播与本地视频。
+
+> **NS 上首个完善点播源的 TVBox**：不是简单壳子 —— 从点播源解析、分片预取与 AES-128 解密、硬解播放、小窗/全屏控件，到两级设置菜单与关于页，整套链路为 Switch 从零实现（libnx 纯 C，无 Android / 无 WebView）。
+
+---
+
+## 截图 · Screenshots
+
+| 点播首页 · Home | 选集页 · Episodes |
+|---|---|
+| ![home](docs/home.jpg) | ![episodes](docs/episodes.jpg) |
+
+| 剧集详情 · Detail | 全屏播放控件 · Player |
+|---|---|
+| ![episode](docs/episode.jpg) | ![player](docs/player.jpg) |
+
+| 设置（两级菜单）· Settings | 关于页 · About |
+|---|---|
+| ![settings](docs/settings.jpg) | ![about](docs/about.jpg) |
 
 ---
 
@@ -21,7 +57,12 @@ Nintendo Switch 家庭brew 电视客户端（点播 + 直播 + 本地视频）�
 | 持久化 | 设置 / 收藏 / 历史 / 订阅 / 自定义源，全部存 SD 卡 `sdmc:/switch/MuMuTV/` |
 | 调试 | 内置 TCP 28500 日志端口；开发版可用调试命令通道（`DEBUG_CMD` 开关） |
 
-## SD 卡目录结构
+## 下载与安装
+
+1. 到本仓库 **[Releases](../../releases)** 下载最新版；
+   - `MuMuTv.nro`：程序本体（直接放 SD 卡）
+   - 或 `MuMuTv-vX.zip`：已按 SD 卡目录打包（`switch/MuMuTv.nro` + `switch/MuMuTV/` 数据目录），解压到 SD 卡根目录即可
+2. SD 卡目录结构：
 
 ```
 SD:/
@@ -34,6 +75,8 @@ SD:/
         ├── settings.txt    ← 设置（自动生成）
         ├── fav.txt / history.txt / sub.txt / vodsources.txt / log.txt
 ```
+
+3. Switch 进 hbmenu 运行 MuMuTv 即可。
 
 ## 按键速查
 
@@ -111,8 +154,9 @@ PC 侧发送示例：`exec 3<>/dev/tcp/<SwitchIP>/28500; printf 'DUMP\n' >&3; ti
 ## 目录约定
 
 ```
-MuMuTV/
+MuMuTv/
 ├── NS/                ← Switch 目标工程（source/ 源码 + Makefile + 图标，产物 MuMuTv.nro）
+├── docs/              ← README 截图素材
 ├── CHANGELOG.md       ← 版本记录
 └── README.md          ← 本文件
 ```

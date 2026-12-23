@@ -27,7 +27,7 @@
 typedef enum { SC_SPLASH, SC_BROWSE, SC_LOADING, SC_PLAYING, SC_KBD, SC_CONFIRM, SC_VOD_EP, SC_LANHELP, SC_SRCMGR, SC_ABOUT } Screen;
 typedef enum { TAB_VOD, TAB_SRC, TAB_FAV, TAB_HIST, TAB_SET, TAB_COUNT } Tab;
 typedef enum { F_TAB, F_SUB, F_GRID } Focus;      // 三层焦点: 顶栏tab / 分类行 / 内容
-#define MUMU_VERSION "0.2.11"
+#define MUMU_VERSION "0.2.11a"
 #define S_SRC   "\u7247\u6e90"
 #define S_FAV   "\u6536\u85cf"
 #define S_HIST  "\u5386\u53f2"
@@ -169,9 +169,9 @@ static const char* g_curname = "";
 static Player g_player;
 // ---- 选集页小窗播放(PiP)与全屏控件状态 (v0.1.79) ----
 #define PIP_X   64
-#define PIP_Y   46
-#define PIP_W   416
-#define PIP_H   234
+#define PIP_Y   40
+#define PIP_W   480
+#define PIP_H   270
 static int    g_player_active = 0;   // g_player 当前已打开
 static int    g_pip = 0;             // 1 = 小窗播放(选集页左上)
 static int    g_play_ep = -1;        // g_player 正在播的集下标(EP 上下文)
@@ -1009,7 +1009,7 @@ static void build_vod_info_strings(void)
     static char clean[2100];
     strip_html(d->content, clean, sizeof(clean));
     if (!clean[0]) return;
-    int maxpx = GFX_WIDTH - 64 - 664;            // 右侧介绍栏宽(海报右 664..1216 = 552)
+    int maxpx = GFX_WIDTH - 64 - 792;            // 右侧介绍栏宽(海报右 792..1216 = 424)
     int pt = 15;
     char* lines[3] = { g_vd_l1, g_vd_l2, g_vd_l3 };
     int ell = gfx_text_w_size("\u2026", pt);
@@ -1216,9 +1216,9 @@ static void draw_vod_ep(void)
         gfxStrokeRoundRect(wx - 3, wy - 3, ww + 6, wh + 6, 15, 2, playing ? accent() : C_LINE2);
     }
 
-    // ---- 右侧: 海报 + 介绍 ----
+    // ---- 右侧: 海报 + 介绍 (海报与左上小窗同顶同底: y 40..310, 高 270) ----
     {
-        int px = 504, py = 46, pw = 140, ph = 186;
+        int px = 568, py = 40, pw = 200, ph = 270;
         const Image* im = g_vdetail.pic[0] ? img_peek(g_vdetail.pic) : NULL;
         if (im) {
             gfxImageRound(px, py, pw, ph, im->rgba, im->w, im->h, 1, 12);
@@ -1230,29 +1230,29 @@ static void draw_vod_ep(void)
             int tw = gfx_text_w_size(c0, 40);
             gfxTextSize(px + (pw - tw) / 2, py + ph / 2 + 14, c0, C_DIM, 40);
         }
-        int tx = 664;
+        int tx = 792;
         int rx = GFX_WIDTH - 64;
         int text_w = rx - tx;
         int rmw = 0;
         if (g_vdetail.remarks[0]) {
             rmw = gfx_text_w_size(g_vdetail.remarks, 16);
-            gfxTextSize(rx - rmw, py + 30, g_vdetail.remarks, C_AMBER, 16);   // 集数备注(全集完结等)
+            gfxTextSize(rx - rmw, py + 36, g_vdetail.remarks, C_AMBER, 16);   // 集数备注(全集完结等)
         }
         int title_w = rmw > 0 ? text_w - rmw - 16 : text_w;
         char nm[96]; gfx_text_fit(g_vname, (int)(title_w * 22.0 / 28.0), nm, sizeof(nm));
-        gfxTextSize(tx, py + 30, nm, C_PAPER, 28);
+        gfxTextSize(tx, py + 36, nm, C_PAPER, 28);
         if (g_vd_meta[0]) {                      // 年份 · 地区 · 类型 · 主演
             char mf[520];
             gfx_text_fit(g_vd_meta, (int)(text_w * 22.0 / 15.0), mf, sizeof(mf));
-            gfxTextSize(tx, py + 58, mf, C_MUTE, 15);
+            gfxTextSize(tx, py + 68, mf, C_MUTE, 15);
         }
         {
             int sx = tx;
-            gfxTextSize(sx, py + 86, "\u9009\u96c6", accent_hi(), 17);          // 选集
+            gfxTextSize(sx, py + 106, "\u9009\u96c6", accent_hi(), 17);          // 选集
             sx += gfx_text_w_size("\u9009\u96c6", 17);
             char cap[64];
             snprintf(cap, sizeof(cap), "  \u00b7  \u5171 %d \u96c6", g_vepn);   // " · 共 N 集"
-            gfxTextSize(sx, py + 86, cap, C_MUTE, 16);
+            gfxTextSize(sx, py + 106, cap, C_MUTE, 16);
             sx += gfx_text_w_size(cap, 16);
             if (g_vline_n > 1) {                 // 多线路
                 char ln[VOD_NAMELEN];
@@ -1263,23 +1263,26 @@ static void draw_vod_ep(void)
                 if (avail > 60) {
                     char lf[VOD_NAMELEN + 32];
                     gfx_text_fit(lb, (int)(avail * 22.0 / 15.0), lf, sizeof(lf));
-                    gfxTextSize(sx, py + 86, lf, accent_hi(), 15);
+                    gfxTextSize(sx, py + 106, lf, accent_hi(), 15);
                 }
             }
         }
-        if (g_vd_l1[0]) gfxTextSize(tx, py + 112, g_vd_l1, C_MUTE, 15);   // 简介三行
-        if (g_vd_l2[0]) gfxTextSize(tx, py + 134, g_vd_l2, C_MUTE, 15);
-        if (g_vd_l3[0]) gfxTextSize(tx, py + 156, g_vd_l3, C_MUTE, 15);
+        if (g_vd_l1[0]) gfxTextSize(tx, py + 142, g_vd_l1, C_MUTE, 15);   // 简介三行
+        if (g_vd_l2[0]) gfxTextSize(tx, py + 168, g_vd_l2, C_MUTE, 15);
+        if (g_vd_l3[0]) gfxTextSize(tx, py + 194, g_vd_l3, C_MUTE, 15);
     }
-    gfxRect(64, 290, GFX_WIDTH - 128, 1, C_LINE);
 
-    // ---- 下方选集网格 ----
+    // ---- 上方信息区(小窗/海报/介绍) 与下方选集网格的分隔线 ----
+    gfxRoundRect(64, 326, GFX_WIDTH - 128, 2, 1, C_LINE2);
+    gfxRoundRect(64, 326, 48, 2, 1, accent());
+
+    // ---- 下方选集网格 (左右与 64px 内容边距对齐) ----
     int per = ECOLS * EROWS;
     int page = g_vesel / per;
     int base = page * per;
-    int bw = 180, bh = 58, gapx = 18, gapy = 14;
+    int bw = 177, bh = 54, gapx = 18, gapy = 12;
     int gx = (GFX_WIDTH - (ECOLS * bw + (ECOLS - 1) * gapx)) / 2;
-    int gy = 302;
+    int gy = 336;
     for (int k = 0; k < per; k++) {
         int idx = base + k;
         if (idx >= g_vepn) break;
@@ -1308,7 +1311,7 @@ static void draw_vod_ep(void)
         char pg[48];
         snprintf(pg, sizeof(pg), "\u7b2c %d / %d \u9875", page + 1, pages);   // 第 X / Y 页
         int pw = gfx_text_w_size(pg, 16);
-        gfxTextSize(cx - pw / 2, 600, pg, C_DIM, 16);
+        gfxTextSize(cx - pw / 2, 610, pg, C_DIM, 16);
         int win = pages < 7 ? pages : 7;
         int first = page - win / 2;
         if (first < 0) first = 0;
@@ -1318,7 +1321,7 @@ static void draw_vod_ep(void)
         for (int i = first; i < first + win; i++) total += (i == page ? 24 : dotw) + dgap;
         total -= dgap;
         int dx = cx - total / 2;
-        int dy = 618;
+        int dy = 628;
         for (int i = first; i < first + win; i++) {
             int w = (i == page) ? 24 : dotw;
             gfxRoundRect(dx, dy, w, dotw, 3, i == page ? accent() : C_BAR_BG);
