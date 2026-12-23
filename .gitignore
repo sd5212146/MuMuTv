@@ -1,0 +1,14 @@
+# 构建产物
+NS/build/
+NS/*.elf
+NS/*.nro
+NS/*.nacp
+NS/*.map
+NS/*.o
+NS/*.d
+
+# 本地开发/内部目录（不发布）
+/DEV/
+/参考/
+/Push MuMuTV.bat
+/NS/template/
